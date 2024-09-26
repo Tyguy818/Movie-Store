@@ -174,18 +174,17 @@ public class MovieStore {
     }
 
     private static String getSortKey(String[] movie, String sortOption) {
-        switch (sortOption) {
-            case "1":
-                return movie[0].toLowerCase(); // Title
-            case "2":
-                return (movie[1] + " " + movie[2]).toLowerCase(); // Actor/Actress
-            case "3":
-                return movie[3]; // Year
-            case "4":
-                return movie[4].toLowerCase(); // Genre
-            default:
-                return movie[0].toLowerCase(); // Default to Title
-        }
+            return switch (sortOption) {
+                case "1" -> movie[0].toLowerCase();
+                case "2" -> (movie[1] + " " + movie[2]).toLowerCase();
+                case "3" -> movie[3];
+                case "4" -> movie[4].toLowerCase();
+                default -> movie[0].toLowerCase();
+            }; // Title
+            // Actor/Actress
+            // Year
+            // Genre
+            // Default to Title
     }
    
     private static void viewAllMovies(Scanner scanner) {
