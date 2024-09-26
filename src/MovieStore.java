@@ -1,5 +1,18 @@
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Scanner;
+
 public class MovieStore {
 	public static void startStore(String user) {
+        Scanner scanner = new Scanner(System.in);
         // Welcome message 
         System.out.println("\nWelcome to the Movie Store!" + 
         ("Manager".equals(user) ? 
@@ -20,22 +33,21 @@ public class MovieStore {
                 System.out.println("4. Exit store");
             }
             // Get user input
-            System.out.println("Enter a number to select an option: ");
+            System.out.println("\nEnter a number to select an option: ");
             // Validate input is an integer 1-# of options
             String input = System.console().readLine();
             switch (input) {
                 case "1":
-                    System.out.println("View all movies");
-                    //TODO: Implement view all movies
+                    viewAllMovies(scanner);
                     break;
                 case "2":
-                    System.out.println("Search for a movie");
-                    //TODO: Implement search for a movie
+                    searchMovie(scanner);
                     break;
                 case "3":
                     if ("Manager".equals(user)) {
-                        System.out.println("Add a movie");
-                        //TODO: Implement add a movie
+                        // Add a movie
+                        addMovie(scanner);
+                        break;
                     } else {
                         System.out.println("Log in as a manager");
                         //TODO: Implement manager login
@@ -43,8 +55,9 @@ public class MovieStore {
                     break;
                 case "4":
                     if ("Manager".equals(user)) {
-                        System.out.println("Remove a movie");
-                        //TODO: Implement remove a movie
+                        // Remove a movie
+                        removeMovie(scanner);
+                        break;
                     } else {
                         closeStore();
                     }
@@ -68,10 +81,411 @@ public class MovieStore {
             }
         }
 	}
+
+    private static void quickSort(List<String[]> movies, int low, int high, String sortOption) {
+        if (low < high) {
+            int pi = partition(movies, low, high, sortOption);
+            quickSort(movies, low, pi - 1, sortOption);
+            quickSort(movies, pi + 1, high, sortOption);
+        }
+    }
+    
+    private static int partition(List<String[]> movies, int low, int high, String sortOption) {
+        String pivot = getSortKey(movies.get(high), sortOption);
+        int i = (low - 1);
+        for (int j = low; j < high; j++) {
+            if (getSortKey(movies.get(j), sortOption).compareTo(pivot) <= 0) {
+                i++;
+                Collections.swap(movies, i, j);
+            }
+        }
+        Collections.swap(movies, i + 1, high);
+        return i + 1;
+    }
+    
+    private static void mergeSort(List<String[]> movies, int left, int right, String sortOption) {
+        if (left < right) {
+            int mid = (left + right) / 2;
+            mergeSort(movies, left, mid, sortOption);
+            mergeSort(movies, mid + 1, right, sortOption);
+            merge(movies, left, mid, right, sortOption);
+        }
+    }
+    
+    private static void merge(List<String[]> movies, int left, int mid, int right, String sortOption) {
+        int n1 = mid - left + 1;
+        int n2 = right - mid;
+    
+        List<String[]> leftArray = new ArrayList<>(n1);
+        List<String[]> rightArray = new ArrayList<>(n2);
+    
+        for (int i = 0; i < n1; i++)
+            leftArray.add(movies.get(left + i));
+        for (int j = 0; j < n2; j++)
+            rightArray.add(movies.get(mid + 1 + j));
+    
+        int i = 0, j = 0;
+        int k = left;
+        while (i < n1 && j < n2) {
+            if (getSortKey(leftArray.get(i), sortOption).compareTo(getSortKey(rightArray.get(j), sortOption)) <= 0) {
+                movies.set(k, leftArray.get(i));
+                i++;
+            } else {
+                movies.set(k, rightArray.get(j));
+                j++;
+            }
+            k++;
+        }
+    
+        while (i < n1) {
+            movies.set(k, leftArray.get(i));
+            i++;
+            k++;
+        }
+    
+        while (j < n2) {
+            movies.set(k, rightArray.get(j));
+            j++;
+            k++;
+        }
+    }
+
+    private static void insertionSort(List<String[]> movies, String sortOption) {
+        for (int i = 1; i < movies.size(); i++) {
+            String[] key = movies.get(i);
+            int j = i - 1;
+            while (j >= 0 && getSortKey(movies.get(j), sortOption).compareTo(getSortKey(key, sortOption)) > 0) {
+                movies.set(j + 1, movies.get(j));
+                j = j - 1;
+            }
+            movies.set(j + 1, key);
+        }
+    }
+    
+    private static void bubbleSort(List<String[]> movies, String sortOption) {
+        int n = movies.size();
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (getSortKey(movies.get(j), sortOption).compareTo(getSortKey(movies.get(j + 1), sortOption)) > 0) {
+                    Collections.swap(movies, j, j + 1);
+                }
+            }
+        }
+    }
+
+    private static String getSortKey(String[] movie, String sortOption) {
+        switch (sortOption) {
+            case "1":
+                return movie[0].toLowerCase(); // Title
+            case "2":
+                return (movie[1] + " " + movie[2]).toLowerCase(); // Actor/Actress
+            case "3":
+                return movie[3]; // Year
+            case "4":
+                return movie[4].toLowerCase(); // Genre
+            default:
+                return movie[0].toLowerCase(); // Default to Title
+        }
+    }
+   
+    private static void viewAllMovies(Scanner scanner) {
+        File file = new File("ListOfMovies.txt");
+        List<String[]> movies = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String currentLine;
+            while ((currentLine = reader.readLine()) != null) {
+                movies.add(currentLine.split(","));
+            }
+
+            if (movies.isEmpty()) {
+                System.out.println("No movies found.");
+                return;
+            }
+
+            sortMovies(scanner, movies, "viewAll");
+
+        } catch (IOException e) {
+            System.out.println("An error occurred while reading the movie list.");
+            System.err.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void addMovie(Scanner scanner) {
+        System.out.println("Enter movie title: ");
+        String title = scanner.nextLine();
+    
+        String firstName;
+        while (true) {
+            System.out.println("Enter leading actor/actress first name: ");
+            firstName = scanner.nextLine();
+            if (firstName.matches("[a-zA-Z]+")) {
+                break;
+            } else {
+                System.out.println("Invalid input. First name can only contain alphabetical characters.");
+            }
+        }
+    
+        String lastName;
+        while (true) {
+            System.out.println("Enter leading actor/actress last name: ");
+            lastName = scanner.nextLine();
+            if (lastName.matches("[a-zA-Z]+")) {
+                break;
+            } else {
+                System.out.println("Invalid input. Last name can only contain alphabetical characters.");
+            }
+        }
+    
+        String releaseYear;
+        while (true) {
+            System.out.println("Enter movie release year: ");
+            releaseYear = scanner.nextLine();
+            if (releaseYear.matches("\\d+")) {
+                break;
+            } else {
+                System.out.println("Invalid input. Year can only contain numbers.");
+            }
+        }
+    
+        String genre;
+        while (true) {
+            System.out.println("Enter movie genre: ");
+            genre = scanner.nextLine();
+            if (genre.matches("[a-zA-Z]+")) {
+                break;
+            } else {
+                System.out.println("Invalid input. Genre can only contain alphabetical characters.");
+            }
+        }
+    
+        String movieDetails = title + "," + firstName + "," + lastName + "," + releaseYear + "," + genre;
+    
+        File file = new File("ListOfMovies.txt");
+        try {
+            if (!file.exists()) {
+                file.createNewFile();
+            }
+    
+            try (FileWriter writer = new FileWriter(file, true)) {
+                writer.write(movieDetails + System.lineSeparator());
+            }
+    
+            System.out.println("Movie added successfully!");
+        } catch (IOException e) {
+            System.out.println("An error occurred while adding the movie.");
+            System.err.println("Error: " + e.getMessage());
+        }
+    }
+
+    public static void removeMovie(Scanner scanner) {
+        while (true) {
+            System.out.println("Enter the movie title to remove: ");
+            String titleToRemove = scanner.nextLine();
+    
+            File file = new File("ListOfMovies.txt");
+            List<String> lines = new ArrayList<>();
+            List<String[]> matchingMovies = new ArrayList<>();
+    
+            try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+                String currentLine;
+                while ((currentLine = reader.readLine()) != null) {
+                    String[] movieDetails = currentLine.split(",");
+                    if (movieDetails[0].equalsIgnoreCase(titleToRemove)) {
+                        matchingMovies.add(movieDetails);
+                    } else {
+                        lines.add(currentLine);
+                    }
+                }
+    
+                if (matchingMovies.isEmpty()) {
+                    System.out.println("Movie not found. Do you want to try again? (yes/no)");
+                    String response = scanner.nextLine();
+                    if (!response.equalsIgnoreCase("yes")) {
+                        return;
+                    }
+                } else if (matchingMovies.size() == 1) {
+                    // Only one matching movie, remove it
+                    matchingMovies.remove(0); // Remove the single matching movie
+                    try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+                        for (String line : lines) {
+                            writer.write(line + System.lineSeparator());
+                        }
+                    }
+                    System.out.println("Movie removed successfully!");
+                    break;
+                } else {
+                    // Multiple matching movies, prompt for additional details
+                    String firstName;
+                    while (true) {
+                        System.out.println("Enter leading actor/actress first name: ");
+                        firstName = scanner.nextLine();
+                        if (firstName.matches("[a-zA-Z]+")) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. First name can only contain alphabetical characters.");
+                        }
+                    }
+    
+                    String lastName;
+                    while (true) {
+                        System.out.println("Enter leading actor/actress last name: ");
+                        lastName = scanner.nextLine();
+                        if (lastName.matches("[a-zA-Z]+")) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. Last name can only contain alphabetical characters.");
+                        }
+                    }
+    
+                    String releaseYear;
+                    while (true) {
+                        System.out.println("Enter movie release year: ");
+                        releaseYear = scanner.nextLine();
+                        if (releaseYear.matches("\\d+")) {
+                            break;
+                        } else {
+                            System.out.println("Invalid input. Year can only contain numbers.");
+                        }
+                    }
+    
+                    boolean movieFound = false;
+                    for (Iterator<String[]> iterator = matchingMovies.iterator(); iterator.hasNext();) {
+                        String[] movie = iterator.next();
+                        if (movie[1].equalsIgnoreCase(firstName) && movie[2].equalsIgnoreCase(lastName) && movie[3].equals(releaseYear)) {
+                            iterator.remove();
+                            movieFound = true;
+                            break;
+                        }
+                    }
+    
+                    if (movieFound) {
+                        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+                            for (String line : lines) {
+                                writer.write(line + System.lineSeparator());
+                            }
+                            for (String[] movie : matchingMovies) {
+                                writer.write(String.join(",", movie) + System.lineSeparator());
+                            }
+                        }
+                        System.out.println("Movie removed successfully!");
+                        break;
+                    } else {
+                        System.out.println("No matching movie found with the provided details. Do you want to try again? (yes/no)");
+                        String response = scanner.nextLine();
+                        if (!response.equalsIgnoreCase("yes")) {
+                            return;
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                System.out.println("An error occurred while removing the movie.");
+                System.err.println("Error: " + e.getMessage());
+                return;
+            }
+        }
+    }
+
+    private static void searchMovie(Scanner scanner) {
+        System.out.println("Enter search term (can be a title, lead actor/actress, year, or genre): ");
+        String searchTerm = scanner.nextLine().toLowerCase();
+    
+        File file = new File("ListOfMovies.txt");
+        List<String[]> matchingMovies = new ArrayList<>();
+    
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String currentLine;
+            while ((currentLine = reader.readLine()) != null) {
+                String[] movieDetails = currentLine.split(",");
+                for (String detail : movieDetails) {
+                    if (detail.toLowerCase().contains(searchTerm)) {
+                        matchingMovies.add(movieDetails);
+                        break;
+                    }
+                }
+            }
+    
+            if (matchingMovies.isEmpty()) {
+                System.out.println("No matching movies found.");
+                return;
+            }
+    
+            sortMovies(scanner, matchingMovies, "search");
+    
+        } catch (IOException e) {
+            System.out.println("An error occurred while searching for movies.");
+            System.err.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void sortMovies(Scanner scanner, List<String[]> movies, String context) {
+        String sortOption;
+        while (true) {
+            System.out.println("Sort by: Title[1], Actor/Actress[2], Year[3], Genre[4]");
+            sortOption = scanner.nextLine();
+            if (sortOption.matches("[1-4]")) {
+                break;
+            } else {
+                System.out.println("Invalid option. Please enter a number between 1 and 4.");
+            }
+        }
+    
+        List<String[]> moviesCopy;
+    
+        // Quick Sort
+        moviesCopy = new ArrayList<>(movies);
+        long startTime = System.nanoTime();
+        quickSort(moviesCopy, 0, moviesCopy.size() - 1, sortOption);
+        long endTime = System.nanoTime();
+        double quickSortDuration = (endTime - startTime) / 1e9;
+    
+        // Merge Sort
+        moviesCopy = new ArrayList<>(movies);
+        startTime = System.nanoTime();
+        mergeSort(moviesCopy, 0, moviesCopy.size() - 1, sortOption);
+        endTime = System.nanoTime();
+        double mergeSortDuration = (endTime - startTime) / 1e9;
+    
+        // Insertion Sort
+        moviesCopy = new ArrayList<>(movies);
+        startTime = System.nanoTime();
+        insertionSort(moviesCopy, sortOption);
+        endTime = System.nanoTime();
+        double insertionSortDuration = (endTime - startTime) / 1e9;
+    
+        // Bubble Sort
+        moviesCopy = new ArrayList<>(movies);
+        startTime = System.nanoTime();
+        bubbleSort(moviesCopy, sortOption);
+        endTime = System.nanoTime();
+        double bubbleSortDuration = (endTime - startTime) / 1e9;
+    
+        // Display sorted movies
+        if ("viewAll".equals(context)) {
+            System.out.println("\nAll movies sorted:");
+        } else if ("search".equals(context)) {
+            System.out.println("\nMovies matching criteria sorted:");
+        }
+    
+        for (String[] movie : moviesCopy) {
+            String formattedMovie = String.format("%s, %s %s, %s, %s",
+                    movie[0], movie[1], movie[2], movie[3], movie[4]);
+            System.out.println(formattedMovie);
+        }
+    
+        // Print sorting times
+        System.out.println("\nSorting Times:");
+        System.out.printf("Quick Sort runtime:     %.9f seconds%n", quickSortDuration);
+        System.out.printf("Merge Sort runtime:     %.9f seconds%n", mergeSortDuration);
+        System.out.printf("Insertion Sort runtime: %.9f seconds%n", insertionSortDuration);
+        System.out.printf("Bubble Sort runtime:    %.9f seconds%n", bubbleSortDuration);
+    }
+
     private static void invalidInput(String user){
         System.out.println("Manager".equals(user) ? 
         "Invalid input. Please enter a number 1-6." : "Invalid input. Please enter a number 1-4.");
     }
+
     private static void closeStore(){
         System.out.println("\nThank you for using the Movie Store!");
         System.exit(0);

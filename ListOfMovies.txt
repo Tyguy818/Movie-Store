@@ -1,0 +1,6 @@
+Avatar,Sam,Worthington,2009,Action
+Tarot,Brianna,Verbeck,2023,Horror
+Lion King,Simba,Lion,1998,Comedy
+Grown Ups,Adam,Sandler,2014,Comedy
+Abomination,Mohammed,Alfassar,2018,Horror
+Duplication,Tyler,Hancock,2020,Thriller

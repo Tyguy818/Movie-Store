@@ -1,5 +1,5 @@
 public class Main {
-    private static final String ADMIN_PASSWORD = "Movies333!";
+    private static final String ADMIN_PASSWORD = "1";
     public static String user;
     public static String response;
     public static void main(String[] args) throws Exception {
