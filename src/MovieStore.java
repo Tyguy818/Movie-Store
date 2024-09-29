@@ -38,10 +38,10 @@ public class MovieStore {
             String input = System.console().readLine();
             switch (input) {
                 case "1":
-                    viewAllMovies(scanner);
+                    sortThenSearch(scanner, "viewAll");
                     break;
                 case "2":
-                    searchMovie(scanner);
+                    sortThenSearch(scanner, "search");
                     break;
                 case "3":
                     if ("Manager".equals(user)) {
@@ -186,28 +186,94 @@ public class MovieStore {
             // Genre
             // Default to Title
     }
-   
-    private static void viewAllMovies(Scanner scanner) {
-        File file = new File("ListOfMovies.txt");
-        List<String[]> movies = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            String currentLine;
-            while ((currentLine = reader.readLine()) != null) {
-                movies.add(currentLine.split(","));
+    private static List<String[]> linearSearch(List<String[]> movies, String searchTerm, String sortOption) {
+        List<String[]> matchingMovies = new ArrayList<>();
+        int sortOptionInt = Integer.parseInt(sortOption);
+        String lowerCaseSearchTerm = searchTerm.toLowerCase();
+        for (String[] movie : movies) {
+            switch (sortOptionInt) {
+                case 1 -> { // Title
+                    if (movie[0].toLowerCase().contains(lowerCaseSearchTerm)) { 
+                        matchingMovies.add(movie);
+                    }
+                }
+                case 2 -> { // Actor/Actress First and Last Name
+                    if ((movie[1] + " " + movie[2]).toLowerCase().contains(lowerCaseSearchTerm)) {
+                        matchingMovies.add(movie);
+                    }
+                }
+                case 3 -> { // Year
+                    if (movie[3].contains(searchTerm)) {
+                        matchingMovies.add(movie);
+                    }
+                }
+                case 4 -> { // Genre
+                    if (movie[4].toLowerCase().contains(lowerCaseSearchTerm)) {
+                        matchingMovies.add(movie);
+                    }
+                }
+                default -> {
+                    if (movie[0].toLowerCase().contains(lowerCaseSearchTerm)) {
+                        matchingMovies.add(movie);
+                    }
+                }
             }
-
-            if (movies.isEmpty()) {
-                System.out.println("No movies found.");
-                return;
-            }
-
-            sortMovies(scanner, movies, "viewAll");
-
-        } catch (IOException e) {
-            System.out.println("An error occurred while reading the movie list.");
-            System.err.println("Error: " + e.getMessage());
         }
+        return matchingMovies;
+    }
+        
+    private static List<String[]> binarySearch(List<String[]> movies, String searchTerm, String sortOption) {
+        List<String[]> matchingMovies = new ArrayList<>();
+        int left = 0;
+        int right = movies.size() - 1;
+        int sortOptionInt = Integer.parseInt(sortOption);
+        String lowerCaseSearchTerm = searchTerm.toLowerCase();
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            String midValue;
+
+            switch (sortOptionInt) {
+                case 1 -> midValue = movies.get(mid)[0].toLowerCase(); // Title
+                case 2 -> midValue = (movies.get(mid)[1] + " " + movies.get(mid)[2]).toLowerCase(); // Actor/Actress
+                case 3 -> midValue = movies.get(mid)[3]; // Year
+                case 4 -> midValue = movies.get(mid)[4].toLowerCase(); // Genre
+                default -> midValue = movies.get(mid)[0].toLowerCase(); // Default to Title
+            }
+
+            if (midValue.contains(lowerCaseSearchTerm)) {
+                // Find all matches around the mid point
+                int i = mid;
+                while (i >= 0 && switch (sortOptionInt) {
+                    case 1 -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
+                    case 2 -> (movies.get(i)[1] + " " + movies.get(i)[2]).toLowerCase().contains(lowerCaseSearchTerm);
+                    case 3 -> movies.get(i)[3].contains(searchTerm);
+                    case 4 -> movies.get(i)[4].toLowerCase().contains(lowerCaseSearchTerm);
+                    default -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
+                }) {
+                    matchingMovies.add(movies.get(i));
+                    i--;
+                }
+                i = mid + 1;
+                while (i < movies.size() && switch (sortOptionInt) {
+                    case 1 -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
+                    case 2 -> (movies.get(i)[1] + " " + movies.get(i)[2]).toLowerCase().contains(lowerCaseSearchTerm);
+                    case 3 -> movies.get(i)[3].contains(searchTerm);
+                    case 4 -> movies.get(i)[4].toLowerCase().contains(lowerCaseSearchTerm);
+                    default -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
+                }) {
+                    matchingMovies.add(movies.get(i));
+                    i++;
+                }
+                break;
+            } else if (midValue.compareTo(lowerCaseSearchTerm) < 0) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+        return matchingMovies;
     }
 
     private static void addMovie(Scanner scanner) {
@@ -385,51 +451,65 @@ public class MovieStore {
         }
     }
 
-    private static void searchMovie(Scanner scanner) {
-        System.out.println("Enter search term (can be a title, lead actor/actress, year, or genre): ");
-        String searchTerm = scanner.nextLine().toLowerCase();
-    
+    public static void sortThenSearch(Scanner scanner, String context) {
+        // If context is "search", prompt user to enter search criteria
+        String searchCriteria = "";
+        List<String[]> moviesCopy;
+        List<String[]> foundMovies;
+        List<String[]> movies = new ArrayList<>();
+
+        // Create a File object for the movie list file
         File file = new File("ListOfMovies.txt");
-        List<String[]> matchingMovies = new ArrayList<>();
-    
+
+        // Try-with-resources to ensure the BufferedReader is closed after use
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String currentLine;
+            
+            // Read each line from the file
             while ((currentLine = reader.readLine()) != null) {
-                String[] movieDetails = currentLine.split(",");
-                for (String detail : movieDetails) {
-                    if (detail.toLowerCase().contains(searchTerm)) {
-                        matchingMovies.add(movieDetails);
-                        break;
-                    }
-                }
+                // Split the line by commas and add the resulting array to the movies list
+                movies.add(currentLine.split(","));
             }
-    
-            if (matchingMovies.isEmpty()) {
-                System.out.println("No matching movies found.");
-                return;
+
+            // Check if the movies list is empty
+            if (movies.isEmpty()) {
+                System.out.println("No movies found.");
             }
-    
-            sortMovies(scanner, matchingMovies, "search");
-    
+
         } catch (IOException e) {
-            System.out.println("An error occurred while searching for movies.");
+            // Handle any IO exceptions that occur during file reading
+            System.out.println("An error occurred while reading the file.");
             System.err.println("Error: " + e.getMessage());
         }
-    }
 
-    private static void sortMovies(Scanner scanner, List<String[]> movies, String context) {
-        String sortOption;
-        while (true) {
-            System.out.println("Sort by: Title[1], Actor/Actress[2], Year[3], Genre[4]");
-            sortOption = scanner.nextLine();
-            if (sortOption.matches("[1-4]")) {
-                break;
-            } else {
-                System.out.println("Invalid option. Please enter a number between 1 and 4.");
-            }
+        if ("search".equals(context)) {
+            System.out.println("Enter search criteria(can be a title, leading actor/actress, year, or genre): ");
+            searchCriteria = scanner.nextLine();
         }
-    
-        List<String[]> moviesCopy;
+
+        String sortOption = "1";
+        if ("viewAll".equals(context)){
+            while (true) {
+                System.out.println("Sort by: Title[1], Actor/Actress[2], Year[3], Genre[4]");
+                sortOption = scanner.nextLine();
+                if (sortOption.matches("[1-4]")) {
+                    break;
+                } else {
+                    System.out.println("Invalid option. Please enter a number between 1 and 4.");
+                }
+            }
+        }else if ("search".equals(context)){
+            while (true) {
+                System.out.println("What would you like to search: Title[1], Actor/Actress[2], Year[3], Genre[4]");
+                sortOption = scanner.nextLine();
+                if (sortOption.matches("[1-4]")) {
+                    break;
+                } else {
+                    System.out.println("Invalid option. Please enter a number between 1 and 4.");
+                }
+            }
+            
+        }
     
         // Quick Sort
         moviesCopy = new ArrayList<>(movies);
@@ -437,7 +517,7 @@ public class MovieStore {
         quickSort(moviesCopy, 0, moviesCopy.size() - 1, sortOption);
         long endTime = System.nanoTime();
         double quickSortDuration = (endTime - startTime) / 1e9;
-    
+
         // Merge Sort
         moviesCopy = new ArrayList<>(movies);
         startTime = System.nanoTime();
@@ -459,17 +539,31 @@ public class MovieStore {
         endTime = System.nanoTime();
         double bubbleSortDuration = (endTime - startTime) / 1e9;
     
+        //Search for a movie using linear search
+        startTime = System.nanoTime();
+        foundMovies = linearSearch(moviesCopy, searchCriteria, sortOption);
+        endTime = System.nanoTime();
+        double linearSearchDuration = (endTime - startTime) / 1e9;
+
         // Display sorted movies
         if ("viewAll".equals(context)) {
             System.out.println("\nAll movies sorted:");
+            for (String[] movie : moviesCopy) {
+                String formattedMovie = String.format("%s, %s %s, %s, %s",
+                        movie[0], movie[1], movie[2], movie[3], movie[4]);
+                System.out.println(formattedMovie);
+            }
         } else if ("search".equals(context)) {
-            System.out.println("\nMovies matching criteria sorted:");
-        }
-    
-        for (String[] movie : moviesCopy) {
-            String formattedMovie = String.format("%s, %s %s, %s, %s",
-                    movie[0], movie[1], movie[2], movie[3], movie[4]);
-            System.out.println(formattedMovie);
+            if (foundMovies.isEmpty()) {
+                System.out.println("No movies found matching the search criteria.");
+            } else {
+                System.out.println("\nMovies matching search criteria sorted:");
+                for (String[] movie : foundMovies) {
+                    String formattedMovie = String.format("%s, %s %s, %s, %s",
+                            movie[0], movie[1], movie[2], movie[3], movie[4]);
+                    System.out.println(formattedMovie);
+                }
+            }
         }
     
         // Print sorting times
@@ -479,7 +573,7 @@ public class MovieStore {
         System.out.printf("Insertion Sort runtime: %.9f seconds%n", insertionSortDuration);
         System.out.printf("Bubble Sort runtime:    %.9f seconds%n", bubbleSortDuration);
     }
-
+ 
     private static void invalidInput(String user){
         System.out.println("Manager".equals(user) ? 
         "Invalid input. Please enter a number 1-6." : "Invalid input. Please enter a number 1-4.");
