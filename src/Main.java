@@ -3,6 +3,7 @@ public class Main {
     public static String user;
     public static String response;
     public static void main(String[] args) throws Exception {
+        user = "Customer";
         // Prompt user to enter an optional password
         System.out.println("Would you like to enter a password? (yes or no)");
         while (true) { 

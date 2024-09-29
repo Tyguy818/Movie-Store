@@ -50,7 +50,7 @@ public class MovieStore {
                         break;
                     } else {
                         System.out.println("Log in as a manager");
-                        //TODO: Implement manager login
+                        alternateLogin(user);
                     }
                     break;
                 case "4":
@@ -65,7 +65,7 @@ public class MovieStore {
                 case "5":
                     if ("Manager".equals(user)) {
                         System.out.println("Log in as a customer");
-                        //TODO: Implement customer login
+                        alternateLogin(user);
                     }else{
                         invalidInput(user);
                     }
@@ -174,106 +174,108 @@ public class MovieStore {
     }
 
     private static String getSortKey(String[] movie, String sortOption) {
-            return switch (sortOption) {
-                case "1" -> movie[0].toLowerCase();
-                case "2" -> (movie[1] + " " + movie[2]).toLowerCase();
-                case "3" -> movie[3];
-                case "4" -> movie[4].toLowerCase();
-                default -> movie[0].toLowerCase();
-            }; // Title
-            // Actor/Actress
-            // Year
-            // Genre
-            // Default to Title
+        return switch (sortOption) {
+            case "1" -> movie[0].toLowerCase(); // Title
+            case "2" -> (movie[1] + " " + movie[2]).toLowerCase(); // Actor/Actress
+            case "3" -> movie[3]; // Year
+            case "4" -> movie[4].toLowerCase(); // Genre
+            default -> movie[0].toLowerCase(); // Default to Title
+        }; 
     }
 
     private static List<String[]> linearSearch(List<String[]> movies, String searchTerm, String sortOption) {
-        List<String[]> matchingMovies = new ArrayList<>();
-        int sortOptionInt = Integer.parseInt(sortOption);
-        String lowerCaseSearchTerm = searchTerm.toLowerCase();
+         List<String[]> matchingMovies = new ArrayList<>();
+    String lowerCaseSearchTerm = searchTerm.toLowerCase();
         for (String[] movie : movies) {
-            switch (sortOptionInt) {
-                case 1 -> { // Title
-                    if (movie[0].toLowerCase().contains(lowerCaseSearchTerm)) { 
-                        matchingMovies.add(movie);
-                    }
-                }
-                case 2 -> { // Actor/Actress First and Last Name
-                    if ((movie[1] + " " + movie[2]).toLowerCase().contains(lowerCaseSearchTerm)) {
-                        matchingMovies.add(movie);
-                    }
-                }
-                case 3 -> { // Year
-                    if (movie[3].contains(searchTerm)) {
-                        matchingMovies.add(movie);
-                    }
-                }
-                case 4 -> { // Genre
-                    if (movie[4].toLowerCase().contains(lowerCaseSearchTerm)) {
-                        matchingMovies.add(movie);
-                    }
-                }
-                default -> {
-                    if (movie[0].toLowerCase().contains(lowerCaseSearchTerm)) {
-                        matchingMovies.add(movie);
-                    }
-                }
+            String key = getSortKey(movie, sortOption);
+            if (key.toLowerCase().contains(lowerCaseSearchTerm)) {
+                matchingMovies.add(movie);
             }
         }
         return matchingMovies;
     }
         
-    private static List<String[]> binarySearch(List<String[]> movies, String searchTerm, String sortOption) {
-        List<String[]> matchingMovies = new ArrayList<>();
-        int left = 0;
-        int right = movies.size() - 1;
-        int sortOptionInt = Integer.parseInt(sortOption);
+    public static List<String[]> boyerMooreSearch(List<String[]> movies, String searchTerm, String sortOption) {
+        List<String[]> result = new ArrayList<>();
         String lowerCaseSearchTerm = searchTerm.toLowerCase();
-
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            String midValue;
-
-            switch (sortOptionInt) {
-                case 1 -> midValue = movies.get(mid)[0].toLowerCase(); // Title
-                case 2 -> midValue = (movies.get(mid)[1] + " " + movies.get(mid)[2]).toLowerCase(); // Actor/Actress
-                case 3 -> midValue = movies.get(mid)[3]; // Year
-                case 4 -> midValue = movies.get(mid)[4].toLowerCase(); // Genre
-                default -> midValue = movies.get(mid)[0].toLowerCase(); // Default to Title
-            }
-
-            if (midValue.contains(lowerCaseSearchTerm)) {
-                // Find all matches around the mid point
-                int i = mid;
-                while (i >= 0 && switch (sortOptionInt) {
-                    case 1 -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
-                    case 2 -> (movies.get(i)[1] + " " + movies.get(i)[2]).toLowerCase().contains(lowerCaseSearchTerm);
-                    case 3 -> movies.get(i)[3].contains(searchTerm);
-                    case 4 -> movies.get(i)[4].toLowerCase().contains(lowerCaseSearchTerm);
-                    default -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
-                }) {
-                    matchingMovies.add(movies.get(i));
-                    i--;
-                }
-                i = mid + 1;
-                while (i < movies.size() && switch (sortOptionInt) {
-                    case 1 -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
-                    case 2 -> (movies.get(i)[1] + " " + movies.get(i)[2]).toLowerCase().contains(lowerCaseSearchTerm);
-                    case 3 -> movies.get(i)[3].contains(searchTerm);
-                    case 4 -> movies.get(i)[4].toLowerCase().contains(lowerCaseSearchTerm);
-                    default -> movies.get(i)[0].toLowerCase().contains(lowerCaseSearchTerm);
-                }) {
-                    matchingMovies.add(movies.get(i));
-                    i++;
-                }
-                break;
-            } else if (midValue.compareTo(lowerCaseSearchTerm) < 0) {
-                left = mid + 1;
-            } else {
-                right = mid - 1;
+        for (String[] movie : movies) {
+            String key = getSortKey(movie, sortOption).toLowerCase();
+            if (boyerMooreSearchInText(key, lowerCaseSearchTerm)) {
+                result.add(movie);
             }
         }
-        return matchingMovies;
+        return result;
+    }
+
+    private static boolean boyerMooreSearchInText(String text, String pattern) {
+        int[] badCharacterShift = preprocessBadCharacter(pattern);
+        int[] goodSuffixShift = preprocessGoodSuffix(pattern);
+
+        int patternLength = pattern.length();
+        int textLength = text.length();
+        int shift = 0; // shift is the shift of the pattern with respect to text
+
+        while (shift <= (textLength - patternLength)) {
+            int patternIndex = patternLength - 1;
+
+            while (patternIndex >= 0 && pattern.charAt(patternIndex) == text.charAt(shift + patternIndex)) {
+                patternIndex--;
+            }
+
+            if (patternIndex < 0) {
+                return true; // pattern found
+            } else {
+                shift += Math.max(goodSuffixShift[patternIndex], patternIndex - badCharacterShift[text.charAt(shift + patternIndex)]);
+            }
+        }
+        return false; // pattern not found
+    }
+
+    private static int[] preprocessBadCharacter(String pattern) {
+        final int ALPHABET_SIZE = 256;
+        int[] badCharacterShift = new int[ALPHABET_SIZE];
+
+        for (int i = 0; i < ALPHABET_SIZE; i++) {
+            badCharacterShift[i] = -1;
+        }
+
+        for (int i = 0; i < pattern.length(); i++) {
+            badCharacterShift[pattern.charAt(i)] = i;
+        }
+
+        return badCharacterShift;
+    }
+
+    private static int[] preprocessGoodSuffix(String pattern) {
+        int patternLength = pattern.length();
+        int[] goodSuffixShift = new int[patternLength];
+        int[] borderPosition = new int[patternLength + 1];
+        int i = patternLength, j = patternLength + 1;
+        borderPosition[i] = j;
+
+        while (i > 0) {
+            while (j <= patternLength && pattern.charAt(i - 1) != pattern.charAt(j - 1)) {
+                if (j < patternLength && goodSuffixShift[j] == 0) {
+                    goodSuffixShift[j] = j - i;
+                }
+                j = borderPosition[j];
+            }
+            i--;
+            j--;
+            borderPosition[i] = j;
+        }
+
+        j = borderPosition[0];
+        for (i = 0; i < patternLength; i++) {
+            if (goodSuffixShift[i] == 0) {
+                goodSuffixShift[i] = j;
+            }
+            if (i == j) {
+                j = borderPosition[j];
+            }
+        }
+
+        return goodSuffixShift;
     }
 
     private static void addMovie(Scanner scanner) {
@@ -454,6 +456,7 @@ public class MovieStore {
     public static void sortThenSearch(Scanner scanner, String context) {
         // If context is "search", prompt user to enter search criteria
         String searchCriteria = "";
+        String sortOption = "1";
         List<String[]> moviesCopy;
         List<String[]> foundMovies;
         List<String[]> movies = new ArrayList<>();
@@ -487,7 +490,6 @@ public class MovieStore {
             searchCriteria = scanner.nextLine();
         }
 
-        String sortOption = "1";
         if ("viewAll".equals(context)){
             while (true) {
                 System.out.println("Sort by: Title[1], Actor/Actress[2], Year[3], Genre[4]");
@@ -539,11 +541,17 @@ public class MovieStore {
         endTime = System.nanoTime();
         double bubbleSortDuration = (endTime - startTime) / 1e9;
     
-        //Search for a movie using linear search
+        // Search for a movie using linear search
         startTime = System.nanoTime();
         foundMovies = linearSearch(moviesCopy, searchCriteria, sortOption);
         endTime = System.nanoTime();
         double linearSearchDuration = (endTime - startTime) / 1e9;
+
+        // Search for a movie using Boyer-Moore search
+        startTime = System.nanoTime();
+        foundMovies = boyerMooreSearch(moviesCopy, searchCriteria, sortOption);
+        endTime = System.nanoTime();
+        double boyerMooreSearchDuration = (endTime - startTime) / 1e9;
 
         // Display sorted movies
         if ("viewAll".equals(context)) {
@@ -572,8 +580,29 @@ public class MovieStore {
         System.out.printf("Merge Sort runtime:     %.9f seconds%n", mergeSortDuration);
         System.out.printf("Insertion Sort runtime: %.9f seconds%n", insertionSortDuration);
         System.out.printf("Bubble Sort runtime:    %.9f seconds%n", bubbleSortDuration);
+
+        // Print search times
+        if ("search".equals(context)) {
+            System.out.println("\nSearch Times:");
+            System.out.printf("Linear search runtime:      %.9f seconds%n", linearSearchDuration);
+            System.out.printf("Boyer-Moore search runtime: %.9f seconds%n", boyerMooreSearchDuration);
+        }
     }
  
+    public static void alternateLogin(String user){
+        if ("Manager".equals(user)) {
+            user = "Customer";
+            startStore(user);
+        } else {
+            try {
+                Main.main(new String[]{});
+            } catch (Exception e) {
+                System.err.println("An error occurred: " + e.getMessage());
+            }
+            // relaunch main
+
+        }
+    }
     private static void invalidInput(String user){
         System.out.println("Manager".equals(user) ? 
         "Invalid input. Please enter a number 1-6." : "Invalid input. Please enter a number 1-4.");
