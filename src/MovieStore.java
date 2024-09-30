@@ -6,9 +6,13 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
 
 public class MovieStore {
 	public static void startStore(String user) {
@@ -184,8 +188,8 @@ public class MovieStore {
     }
 
     private static List<String[]> linearSearch(List<String[]> movies, String searchTerm, String sortOption) {
-         List<String[]> matchingMovies = new ArrayList<>();
-    String lowerCaseSearchTerm = searchTerm.toLowerCase();
+        List<String[]> matchingMovies = new ArrayList<>();
+        String lowerCaseSearchTerm = searchTerm.toLowerCase();
         for (String[] movie : movies) {
             String key = getSortKey(movie, sortOption);
             if (key.toLowerCase().contains(lowerCaseSearchTerm)) {
@@ -195,92 +199,64 @@ public class MovieStore {
         return matchingMovies;
     }
         
-    private static List<String[]> boyerMooreSearch(List<String[]> movies, String searchTerm, String sortOption) {
-        List<String[]> result = new ArrayList<>();
-        String lowerCaseSearchTerm = searchTerm.toLowerCase();
-        for (String[] movie : movies) {
-            String key = getSortKey(movie, sortOption).toLowerCase();
-            if (boyerMooreSearchInText(key, lowerCaseSearchTerm)) {
-                result.add(movie);
-            }
-        }
-        return result;
+    private static class TrieNode {
+        // Map to store child nodes, where each key is a character and value is a TrieNode
+        Map<Character, TrieNode> children = new HashMap<>();
+        // Set to store movies associated with the node
+        Set<String[]> movies = new HashSet<>();
     }
 
-    // Used boyerMooreSearchInText to search for a pattern in a text since other search methods were not working
-    // due to the way the sorting happens by only sorting by one criteria but the indivual indexes matching criteria
-    // are not sorted. i.e. titles are sorted but the actors/actresses are not sorted. And a title can not be rearranged
-    // to be alphabetical without changing the movie details.
+    // Trie class with insert and search methods
+    private static class Trie {
+        // Root node of the Trie
+        private final TrieNode root = new TrieNode();
 
-    private static boolean boyerMooreSearchInText(String text, String pattern) {
-        int[] badCharacterShift = preprocessBadCharacter(pattern);
-        int[] goodSuffixShift = preprocessGoodSuffix(pattern);
-
-        int patternLength = pattern.length();
-        int textLength = text.length();
-        int shift = 0; // shift is the shift of the pattern with respect to text
-
-        while (shift <= (textLength - patternLength)) {
-            int patternIndex = patternLength - 1;
-
-            while (patternIndex >= 0 && pattern.charAt(patternIndex) == text.charAt(shift + patternIndex)) {
-                patternIndex--;
-            }
-
-            if (patternIndex < 0) {
-                return true; // pattern found
-            } else {
-                shift += Math.max(goodSuffixShift[patternIndex], patternIndex - badCharacterShift[text.charAt(shift + patternIndex)]);
-            }
-        }
-        return false; // pattern not found
-    }
-
-    private static int[] preprocessBadCharacter(String pattern) {
-        final int ALPHABET_SIZE = 256;
-        int[] badCharacterShift = new int[ALPHABET_SIZE];
-
-        for (int i = 0; i < ALPHABET_SIZE; i++) {
-            badCharacterShift[i] = -1;
-        }
-
-        for (int i = 0; i < pattern.length(); i++) {
-            badCharacterShift[pattern.charAt(i)] = i;
-        }
-
-        return badCharacterShift;
-    }
-
-    private static int[] preprocessGoodSuffix(String pattern) {
-        int patternLength = pattern.length();
-        int[] goodSuffixShift = new int[patternLength];
-        int[] borderPosition = new int[patternLength + 1];
-        int i = patternLength, j = patternLength + 1;
-        borderPosition[i] = j;
-
-        while (i > 0) {
-            while (j <= patternLength && pattern.charAt(i - 1) != pattern.charAt(j - 1)) {
-                if (j < patternLength && goodSuffixShift[j] == 0) {
-                    goodSuffixShift[j] = j - i;
+        // Insert a movie into the Trie for every possible substring of the sort key
+        public void insert(String[] movie, String sortKey) {
+            // Iterate over each character in the sort key
+            for (int start = 0; start < sortKey.length(); start++) {
+                TrieNode currentNode = root;
+                // For each starting character, add all subsequent substrings to the Trie
+                for (int end = start; end < sortKey.length(); end++) {
+                    char currentChar = sortKey.charAt(end);
+                    // Get the child node for the current character, or create it if it doesn't exist
+                    currentNode = currentNode.children.computeIfAbsent(currentChar, k -> new TrieNode());
+                    // Add the movie to the current node's movie set
+                    currentNode.movies.add(movie);
                 }
-                j = borderPosition[j];
-            }
-            i--;
-            j--;
-            borderPosition[i] = j;
-        }
-
-        j = borderPosition[0];
-        for (i = 0; i < patternLength; i++) {
-            if (goodSuffixShift[i] == 0) {
-                goodSuffixShift[i] = j;
-            }
-            if (i == j) {
-                j = borderPosition[j];
             }
         }
 
-        return goodSuffixShift;
+        // Search for movies in the Trie that match the search term as a substring
+        public List<String[]> search(String searchTerm) {
+            TrieNode currentNode = root;
+            // Traverse the Trie based on the search term characters
+            for (char searchChar : searchTerm.toCharArray()) {
+                currentNode = currentNode.children.get(searchChar);
+                // If the character is not found, return an empty list
+                if (currentNode == null) {
+                    return new ArrayList<>();
+                }
+            }
+            // Return the list of movies associated with the last node of the search term
+            return new ArrayList<>(currentNode.movies);
+        }
+    }
+
+    // Method to build the Trie from the list of movies
+    private static Trie buildTrie(List<String[]> movies, String sortOption) {
+        Trie trie = new Trie();
+        for (String[] movie : movies) {
+            String sortKey = getSortKey(movie, sortOption);
+            trie.insert(movie, sortKey);
+        }
+        return trie;
+    }
+
+    // Method to search the Trie for movies matching the search term
+    private static List<String[]> trieSearch(List<String[]> movies, String searchTerm, String sortOption) {
+        Trie trie = buildTrie(movies, sortOption);
+        return trie.search(searchTerm.toLowerCase());
     }
 
     private static void addMovie(Scanner scanner) {
@@ -443,10 +419,14 @@ public class MovieStore {
                         System.out.println("Movie removed successfully!");
                         break;
                     } else {
-                        System.out.println("No matching movie found with the provided details. Do you want to try again? (yes/no)");
-                        String response = scanner.nextLine();
-                        if (!response.equalsIgnoreCase("yes")) {
-                            return;
+                        while(true){
+                            System.out.println("No matching movie found with the provided details. Do you want to try again? (yes/no)");
+                            String response = scanner.nextLine();
+                            if (!response.equalsIgnoreCase("yes")) {
+                                return;
+                            } else{
+                                // TODO: Validate inputs
+                            }
                         }
                     }
                 }
@@ -492,7 +472,7 @@ public class MovieStore {
 
         if ("search".equals(context)) {
             System.out.println("Enter search criteria(can be a title, leading actor/actress, year, or genre): ");
-            searchCriteria = scanner.nextLine();
+            searchCriteria = scanner.nextLine().toLowerCase();
         }
 
         if ("viewAll".equals(context)){
@@ -552,18 +532,18 @@ public class MovieStore {
         endTime = System.nanoTime();
         double linearSearchDuration = (endTime - startTime) / 1e9;
 
-        // Search for a movie using Boyer-Moore search
+        // Search for a movie using trie search
         startTime = System.nanoTime();
-        foundMovies = boyerMooreSearch(moviesCopy, searchCriteria, sortOption);
+        foundMovies = trieSearch(moviesCopy, searchCriteria, sortOption);
         endTime = System.nanoTime();
-        double boyerMooreSearchDuration = (endTime - startTime) / 1e9;
+        double trieSearchDuration = (endTime - startTime) / 1e9;
 
         // Display sorted movies
         if ("viewAll".equals(context)) {
             System.out.println("\nAll movies sorted:");
             for (String[] movie : moviesCopy) {
                 String formattedMovie = String.format("%s, %s %s, %s, %s",
-                        movie[0], movie[1], movie[2], movie[3], movie[4]);
+                    movie[0], movie[1], movie[2], movie[3], movie[4]);
                 System.out.println(formattedMovie);
             }
         } else if ("search".equals(context)) {
@@ -573,7 +553,7 @@ public class MovieStore {
                 System.out.println("\nMovies matching search criteria sorted:");
                 for (String[] movie : foundMovies) {
                     String formattedMovie = String.format("%s, %s %s, %s, %s",
-                            movie[0], movie[1], movie[2], movie[3], movie[4]);
+                        movie[0], movie[1], movie[2], movie[3], movie[4]);
                     System.out.println(formattedMovie);
                 }
             }
@@ -589,8 +569,8 @@ public class MovieStore {
         // Print search times
         if ("search".equals(context)) {
             System.out.println("\nSearch Times:");
-            System.out.printf("Linear search runtime:      %.9f seconds%n", linearSearchDuration);
-            System.out.printf("Boyer-Moore search runtime: %.9f seconds%n", boyerMooreSearchDuration);
+            System.out.printf("Linear search runtime: %.9f seconds%n", linearSearchDuration);
+            System.out.printf("Trie search runtime:   %.9f seconds%n", trieSearchDuration);
         }
     }
  
