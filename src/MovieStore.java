@@ -195,7 +195,7 @@ public class MovieStore {
         return matchingMovies;
     }
         
-    public static List<String[]> boyerMooreSearch(List<String[]> movies, String searchTerm, String sortOption) {
+    private static List<String[]> boyerMooreSearch(List<String[]> movies, String searchTerm, String sortOption) {
         List<String[]> result = new ArrayList<>();
         String lowerCaseSearchTerm = searchTerm.toLowerCase();
         for (String[] movie : movies) {
@@ -206,6 +206,11 @@ public class MovieStore {
         }
         return result;
     }
+
+    // Used boyerMooreSearchInText to search for a pattern in a text since other search methods were not working
+    // due to the way the sorting happens by only sorting by one criteria but the indivual indexes matching criteria
+    // are not sorted. i.e. titles are sorted but the actors/actresses are not sorted. And a title can not be rearranged
+    // to be alphabetical without changing the movie details.
 
     private static boolean boyerMooreSearchInText(String text, String pattern) {
         int[] badCharacterShift = preprocessBadCharacter(pattern);
@@ -345,7 +350,7 @@ public class MovieStore {
         }
     }
 
-    public static void removeMovie(Scanner scanner) {
+    private static void removeMovie(Scanner scanner) {
         while (true) {
             System.out.println("Enter the movie title to remove: ");
             String titleToRemove = scanner.nextLine();
@@ -453,7 +458,7 @@ public class MovieStore {
         }
     }
 
-    public static void sortThenSearch(Scanner scanner, String context) {
+    private static void sortThenSearch(Scanner scanner, String context) {
         // If context is "search", prompt user to enter search criteria
         String searchCriteria = "";
         String sortOption = "1";
@@ -589,7 +594,7 @@ public class MovieStore {
         }
     }
  
-    public static void alternateLogin(String user){
+    private static void alternateLogin(String user){
         if ("Manager".equals(user)) {
             user = "Customer";
             startStore(user);
@@ -603,6 +608,7 @@ public class MovieStore {
 
         }
     }
+
     private static void invalidInput(String user){
         System.out.println("Manager".equals(user) ? 
         "Invalid input. Please enter a number 1-6." : "Invalid input. Please enter a number 1-4.");
