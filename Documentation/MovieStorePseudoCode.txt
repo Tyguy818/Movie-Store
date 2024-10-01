@@ -1,0 +1,68 @@
+Desired Output: Simulate a movie store and allow the user to log in as a customer or manager.
+Customers can view all movies, search movies, and log in as a manager.
+Managers have the same options as customers with the addition of adding and deleting movies.
+Options are displayed dependent on the user in a menu and the user can select an option by entering a number.
+When all movies are viewed, the program will display the total number of movies in the store as well as 4 different sorting algorithms and their runtime.
+When a criteria is searched, the program will display movies matching the criteria and the runtime of 2 different search algorithms.
+
+Inputs: 
+Movie details (title, actor first name, actor last name, genre, year)
+Sorting criteria (title, actor name, genre, year)
+Search criteria (user input for a portion of the title, actor name, genre, year)
+
+Process:
+The program starts in the main method of the Main class.
+The user is initially set to "Customer".
+The program prompts the user to enter an optional password to determine if they want to log in as a manager.
+The program asks, "Would you like to enter a password? (yes or no)".
+
+It reads the user's response:
+    -If the response is "no", the user remains a "Customer".
+    -If the response is "yes", the program enters a loop to authenticate the user as a manager.
+        The program prompts the user to enter the password.
+        If the entered password matches the ADMIN_PASSWORD which is hardcoded in main the user is set to "Manager".
+        If the password is incorrect, the program asks if the user wants to try again.
+        This loop continues until the user either successfully logs in as a manager or decides not to try again.
+
+The MovieStore.startStore(user) method is called with the user type ("Customer" or "Manager").
+The startStore method in the MovieStore class begins by displaying a welcome message.
+
+The program enters a loop to display options based on the user type:
+Manager Options:
+    View all movies
+    Search movies
+    Add a movie
+    Remove a movie
+    Log in as a customer
+    Exit
+Customer Options:
+    View all movies
+    Search movies
+    Log in as a manager
+    Exit
+
+The user is prompted to enter a number to select an option.
+The input is validated to ensure it is an integer within the range of available options.
+
+Based on the user's input, the program performs the corresponding action:
+View All Movies:
+    The program reads the list of movies from a file.
+    It displays the total number of movies.
+    It sorts the movies using four different sorting algorithms (Quick Sort, Merge Sort, Insertion Sort, Bubble Sort) and displays the runtime for each.
+Search Movies:
+    The user is prompted to enter search criteria.
+    The program searches for movies using two different search algorithms (Linear Search, Trie Search) and displays the runtime for each.
+Add a Movie (Manager only):
+    The user is prompted to enter movie details (title, actor first name, actor last name, genre, year).
+    The program validates the input and adds the movie to the list.
+Remove a Movie (Manager only):
+    The user is prompted to enter the title of the movie to remove.
+    The program searches for the movie and removes it from the list.
+Log in as a Customer/Manager:
+    Manager:
+        The program switches the user type and restarts the store as a customer.
+    Customer:
+        The program prompts for a manager password to switch to manager mode.
+Exit:
+    The program displays a thank you message and exits.
+
