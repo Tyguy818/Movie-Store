@@ -1,6 +1,100 @@
-Tarot,Brianna,Verbeck,2023,Horror
-Lion King,Simba,Lion,1998,Comedy
-Grown Ups,Adam,Sandler,2014,Comedy
-Duplication,Tyler,Hancock,2020,Thriller
-Avatar,Sam,Worthington,2009,Action
-Avatar,Sam,Worthington,2010,Action
+Onward 4,Tom,Holland,2023,Animation
+Soul 4,Jamie,Foxx,2023,Animation
+Raya and the Last Dragon 4,Kelly,Marie Tran,2023,Animation
+Luca 4,Jacob,Tremblay,2023,Animation
+Encanto 4,Stephanie,Beatriz,2023,Animation
+Turning Red 4,Rosalie,Chiang,2023,Animation
+Lightyear 4,Chris,Evans,2023,Animation
+Strange World 4,Jake,Gyllenhaal,2023,Animation
+Wish 4,Ariana,DeBose,2023,Animation
+Frozen XV,Kristen,Bell,2023,Animation
+Toy Story 11,Tom,Hanks,2023,Animation
+The Incredibles 9,Craig,T. Nelson,2023,Animation
+Cars 13,Owen,Wilson,2023,Animation
+Finding Marlin 4,Ellen,DeGeneres,2023,Animation
+Monsters at Work 4,Billy,Crystal,2023,Animation
+Ratatouille 5,Patton,Oswalt,2023,Animation
+WALL-E 5,Ben,Burtt,2023,Animation
+Brave 5,Kelly,Macdonald,2023,Animation
+Cars 14,Owen,Wilson,2023,Animation
+The Good Dinosaur 5,Raymond,Ochoa,2023,Animation
+Zootopia 2,Ginnifer,Goodwin,2023,Animation
+Moana 2,Auli'i,Cravalho,2023,Animation
+Coco 2,Anthony,Gonzalez,2023,Animation
+Inside Out 2,Amy,Poehler,2023,Animation
+Big Hero 7,Ryan,Potter,2023,Animation
+Frozen 3,Kristen,Bell,2023,Animation
+Toy Story 5,Tom,Hanks,2023,Animation
+The Incredibles 3,Craig,T. Nelson,2023,Animation
+Cars 4,Owen,Wilson,2023,Animation
+Finding Dory 2,Ellen,DeGeneres,2023,Animation
+Monsters University 2,Billy,Crystal,2023,Animation
+Ratatouille 2,Patton,Oswalt,2023,Animation
+WALL-E 2,Ben,Burtt,2023,Animation
+Brave 2,Kelly,Macdonald,2023,Animation
+Cars 5,Owen,Wilson,2023,Animation
+The Good Dinosaur 2,Raymond,Ochoa,2023,Animation
+Zootopia 3,Ginnifer,Goodwin,2023,Animation
+Moana 3,Auli'i,Cravalho,2023,Animation
+Coco 3,Anthony,Gonzalez,2023,Animation
+Inside Out 3,Amy,Poehler,2023,Animation
+Big Hero 8,Ryan,Potter,2023,Animation
+Frozen 4,Kristen,Bell,2023,Animation
+Toy Story 6,Tom,Hanks,2023,Animation
+The Incredibles 4,Craig,T. Nelson,2023,Animation
+Cars 6,Owen,Wilson,2023,Animation
+Finding Dory 3,Ellen,DeGeneres,2023,Animation
+Monsters University 3,Billy,Crystal,2023,Animation
+Ratatouille 3,Patton,Oswalt,2023,Animation
+WALL-E 3,Ben,Burtt,2023,Animation
+Brave 3,Kelly,Macdonald,2023,Animation
+Cars 7,Owen,Wilson,2023,Animation
+The Good Dinosaur 3,Raymond,Ochoa,2023,Animation
+Zootopia 4,Ginnifer,Goodwin,2023,Animation
+Moana 4,Auli'i,Cravalho,2023,Animation
+Coco 4,Anthony,Gonzalez,2023,Animation
+Inside Out 4,Amy,Poehler,2023,Animation
+Big Hero 9,Ryan,Potter,2023,Animation
+Frozen 5,Kristen,Bell,2023,Animation
+Toy Story 7,Tom,Hanks,2023,Animation
+The Incredibles 5,Craig,T. Nelson,2023,Animation
+Cars 8,Owen,Wilson,2023,Animation
+Finding Dory 4,Ellen,DeGeneres,2023,Animation
+Monsters University 4,Billy,Crystal,2023,Animation
+Ratatouille 4,Patton,Oswalt,2023,Animation
+WALL-E 4,Ben,Burtt,2023,Animation
+Brave 4,Kelly,Macdonald,2023,Animation
+Cars 9,Owen,Wilson,2023,Animation
+The Good Dinosaur 4,Raymond,Ochoa,2023,Animation
+Zootopia 5,Ginnifer,Goodwin,2023,Animation
+Moana 5,Auli'i,Cravalho,2023,Animation
+Coco 5,Anthony,Gonzalez,2023,Animation
+Inside Out 5,Amy,Poehler,2023,Animation
+Big Hero 10,Ryan,Potter,2023,Animation
+Frozen 6,Kristen,Bell,2023,Animation
+Toy Story 8,Tom,Hanks,2023,Animation
+The Incredibles 6,Craig,T. Nelson,2023,Animation
+Cars 10,Owen,Wilson,2023,Animation
+Finding Dory 5,Ellen,DeGeneres,2023,Animation
+Monsters University 5,Billy,Crystal,2023,Animation
+Ratatouille 5,Patton,Oswalt,2023,Animation
+WALL-E 5,Ben,Burtt,2023,Animation
+Brave 5,Kelly,Macdonald,2023,Animation
+Cars 11,Owen,Wilson,2023,Animation
+The Good Dinosaur 5,Raymond,Ochoa,2023,Animation
+Zootopia 6,Ginnifer,Goodwin,2023,Animation
+Moana 6,Auli'i,Cravalho,2023,Animation
+Coco 6,Anthony,Gonzalez,2023,Animation
+Inside Out 6,Amy,Poehler,2023,Animation
+Big Hero 11,Ryan,Potter,2023,Animation
+Frozen 7,Kristen,Bell,2023,Animation
+Toy Story 9,Tom,Hanks,2023,Animation
+The Incredibles 7,Craig,T. Nelson,2023,Animation
+Cars 12,Owen,Wilson,2023,Animation
+Finding Dory 6,Ellen,DeGeneres,2023,Animation
+Monsters University 6,Billy,Crystal,2023,Animation
+Ratatouille 6,Patton,Oswalt,2023,Animation
+WALL-E 6,Ben,Burtt,2023,Animation
+Brave 6,Kelly,Macdonald,2023,Animation
+Cars 13,Owen,Wilson,2023,Animation
+The Good Dinosaur 6,Raymond,Ochoa,2023,Animation

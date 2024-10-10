@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
+import java.util.Stack;
+import java.util.concurrent.ConcurrentSkipListSet;
 
 public class MovieStore {
 	public static void startStore(String user) {
@@ -442,8 +444,6 @@ public class MovieStore {
         // If context is "search", prompt user to enter search criteria
         String searchCriteria = "";
         String sortOption = "1";
-        List<String[]> moviesCopy;
-        List<String[]> foundMovies;
         List<String[]> movies = new ArrayList<>();
 
         // Create a File object for the movie list file
@@ -497,7 +497,31 @@ public class MovieStore {
             }
             
         }
-    
+        // Create Stack and Skip List versions of the movie list
+        Stack<String[]> movieStack = DataStructureFiles.convertToStack(movies);
+
+        // Since Skip List is automatically sorted, we grab time taken from this section
+        long startTime = System.nanoTime();
+        ConcurrentSkipListSet<String[]> movieSkipList = DataStructureFiles.convertToSkipList(movies, sortOption);
+        long endTime = System.nanoTime();
+        double skipListConversionDuration = (endTime - startTime) / 1e9;
+
+
+        arrayResults(movies, sortOption, searchCriteria, context);
+        System.out.println("\n===============================================");
+        DataStructureFiles.stackResults(movieStack, sortOption, searchCriteria, context);
+        System.out.println("\n===============================================");
+        System.out.println("\nSKIPLIST: Automatically sorted upon conversion to Skip List:");
+        System.out.printf("Skip List conversion runtime: %.9f seconds%n", skipListConversionDuration);
+        DataStructureFiles.skiplistResults(movieSkipList, sortOption, searchCriteria, context);
+
+
+    }
+
+    private static void arrayResults(List<String[]> movies, String sortOption, String searchCriteria, String context) {
+        List<String[]> moviesCopy;
+        List<String[]> foundMovies;
+
         // Quick Sort
         moviesCopy = new ArrayList<>(movies);
         long startTime = System.nanoTime();
@@ -511,21 +535,21 @@ public class MovieStore {
         mergeSort(moviesCopy, 0, moviesCopy.size() - 1, sortOption);
         endTime = System.nanoTime();
         double mergeSortDuration = (endTime - startTime) / 1e9;
-    
+
         // Insertion Sort
         moviesCopy = new ArrayList<>(movies);
         startTime = System.nanoTime();
         insertionSort(moviesCopy, sortOption);
         endTime = System.nanoTime();
         double insertionSortDuration = (endTime - startTime) / 1e9;
-    
+
         // Bubble Sort
         moviesCopy = new ArrayList<>(movies);
         startTime = System.nanoTime();
         bubbleSort(moviesCopy, sortOption);
         endTime = System.nanoTime();
         double bubbleSortDuration = (endTime - startTime) / 1e9;
-    
+
         // Search for a movie using linear search
         startTime = System.nanoTime();
         foundMovies = linearSearch(moviesCopy, searchCriteria, sortOption);
@@ -540,7 +564,7 @@ public class MovieStore {
 
         // Display sorted movies
         if ("viewAll".equals(context)) {
-            System.out.println("\nAll movies sorted:");
+            System.out.println("\nARRAY: All movies sorted:");
             for (String[] movie : moviesCopy) {
                 String formattedMovie = String.format("%s, %s %s, %s, %s",
                     movie[0], movie[1], movie[2], movie[3], movie[4]);
@@ -548,9 +572,9 @@ public class MovieStore {
             }
         } else if ("search".equals(context)) {
             if (foundMovies.isEmpty()) {
-                System.out.println("No movies found matching the search criteria.");
+                System.out.println("ARRAY: No movies found matching the search criteria.");
             } else {
-                System.out.println("\nMovies matching search criteria sorted:");
+                System.out.println("\nARRAY: Movies matching search criteria sorted:");
                 for (String[] movie : foundMovies) {
                     String formattedMovie = String.format("%s, %s %s, %s, %s",
                         movie[0], movie[1], movie[2], movie[3], movie[4]);
@@ -558,9 +582,9 @@ public class MovieStore {
                 }
             }
         }
-    
+
         // Print sorting times
-        System.out.println("\nSorting Times:");
+        System.out.println("\nARRAY: Sorting Times:");
         System.out.printf("Quick Sort runtime:     %.9f seconds%n", quickSortDuration);
         System.out.printf("Merge Sort runtime:     %.9f seconds%n", mergeSortDuration);
         System.out.printf("Insertion Sort runtime: %.9f seconds%n", insertionSortDuration);
@@ -568,7 +592,7 @@ public class MovieStore {
 
         // Print search times
         if ("search".equals(context)) {
-            System.out.println("\nSearch Times:");
+            System.out.println("\nARRAY: Search Times:");
             System.out.printf("Linear search runtime: %.9f seconds%n", linearSearchDuration);
             System.out.printf("Trie search runtime:   %.9f seconds%n", trieSearchDuration);
         }
