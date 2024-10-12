@@ -22,9 +22,40 @@ public class DataStructureFiles {
     // Convert List<String[]> to Skip List with sorting option
     public static ConcurrentSkipListSet<String[]> convertToSkipList(List<String[]> movies, String sortOption) {
         ConcurrentSkipListSet<String[]> skipList = new ConcurrentSkipListSet<>((a, b) -> {
-            String keyA = getSortKey(a, sortOption);
-            String keyB = getSortKey(b, sortOption);
-            return keyA.compareTo(keyB);
+            int comparison;
+            switch (sortOption) {
+                case "1": // Title
+                    comparison = a[0].compareToIgnoreCase(b[0]);
+                    if (comparison == 0) {
+                        comparison = a[3].compareTo(b[3]); // Secondary sort by Year
+                    }
+                    break;
+                case "2": // Actor/Actress
+                    comparison = (a[1] + " " + a[2]).compareToIgnoreCase(b[1] + " " + b[2]);
+                    if (comparison == 0) {
+                        comparison = a[0].compareToIgnoreCase(b[0]); // Secondary sort by Title
+                    }
+                    break;
+                case "3": // Year
+                    comparison = a[3].compareTo(b[3]);
+                    if (comparison == 0) {
+                        comparison = a[0].compareToIgnoreCase(b[0]); // Secondary sort by Title
+                    }
+                    break;
+                case "4": // Genre
+                    comparison = a[4].compareToIgnoreCase(b[4]);
+                    if (comparison == 0) {
+                        comparison = a[0].compareToIgnoreCase(b[0]); // Secondary sort by Title
+                    }
+                    break;
+                default: // Default to Title
+                    comparison = a[0].compareToIgnoreCase(b[0]);
+                    if (comparison == 0) {
+                        comparison = a[3].compareTo(b[3]); // Secondary sort by Year
+                    }
+                    break;
+            }
+            return comparison;
         });
         skipList.addAll(movies);
         return skipList;
